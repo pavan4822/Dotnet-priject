@@ -1,0 +1,13 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+ADD . /dotapp
+WORKDIR /dotapp
+RUN dotnet publish -c Release src/Presentation/Nop.Web -o dotbinary
+
+FROM mcr.microsoft.com/dotnet/aspnet:9.0.11-alpine3.22 AS runtime
+LABEL project=Dotnetapp
+LABEL Author=pavan
+LABEL usr=pavanuser
+COPY --from=build /dotapp/dotbinary  /pavan
+WORKDIR /pavan
+EXPOSE 5000
+CMD ["dotnet","Nop.Web.dll","--urls","http://0.0.0.0:5000"]
